@@ -1,0 +1,45 @@
+{
+  "name": "tmp-next",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "check": "ultracite check",
+    "fix": "ultracite fix"
+  },
+  "dependencies": {
+    "@upstash/redis": "^1.41.1",
+    "bcryptjs": "^3.0.3",
+    "googleapis": "^191.0.0",
+    "jose": "^6.3.1",
+    "lucide-react": "^1.96.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "ultracite": "8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "bun@1.5.0",
+  "ignoreScripts": [
+    "sharp",
+    "unrs-resolver"
+  ],
+  "trustedDependencies": [
+    "sharp",
+    "unrs-resolver"
+  ]
+}
