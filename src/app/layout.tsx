@@ -14,9 +14,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Plant Operation Dashboard — PT. Bionic Natura",
+  title: "Plant Operation — PT. Bionic Natura",
   description:
-    "Dashboard operasional pabrik terintegrasi untuk Marketing, PPIC, Gudang RM, Produksi, Gudang FG, dan Manager.",
+    "Dashboard operasional pabrik terintegrasi untuk Manager, PPIC, Produksi, Marketing, Warehouse FG, dan Warehouse RM.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -26,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="id"
       suppressHydrationWarning
     >
-      <body className="min-h-full bg-[#F8FAFC] text-[#0F172A] dark:bg-[#0F172A] dark:text-[#F8FAFC]">
+      <body className="min-h-full bg-[#EEF3F0] text-[#0F172A] dark:bg-[#0F172A] dark:text-[#F8FAFC]">
         <AppShell>{children}</AppShell>
       </body>
     </html>

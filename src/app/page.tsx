@@ -5,17 +5,41 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
-  Gauge,
   Package,
   Search,
 } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import {
+  CumulativeProductionChart,
+  DowntimeParetoChart,
+  OeeGaugeCard,
+  RejectDonutChart,
+} from "@/components/dashboard-charts";
+import { ProductionCalendar } from "@/components/production-calendar";
 import {
   ACTION_ITEMS,
   DIVISION_FLOW,
   PRODUCT_CARDS,
 } from "@/data/mock-plant";
-import { ProductionCalendar } from "@/components/production-calendar";
+
+const DIVISION_LINKS = [
+  "/forecast",
+  "/planning",
+  "/gudang-rm",
+  "/produksi",
+  "/gudang-fg",
+  "/gudang-fg",
+];
+
+const TOP_ACCENTS = [
+  "border-t-sky-600",
+  "border-t-indigo-600",
+  "border-t-amber-600",
+  "border-t-emerald-600",
+  "border-t-violet-600",
+  "border-t-cyan-600",
+];
 
 export default function RingkasanPage() {
   const [traceQuery, setTraceQuery] = useState("");
@@ -31,7 +55,7 @@ export default function RingkasanPage() {
           if (json.source) setDataSource(json.source);
         }
       } catch {
-        // Abaikan error jaringan sementara saat polling
+        // Ignore transient network errors during smart polling
       }
     };
 
@@ -42,23 +66,22 @@ export default function RingkasanPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
+      {/* Header + Batch Traceability */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-bold text-xl text-slate-900 sm:text-2xl dark:text-white">
             Ringkasan Plant Operation
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Pantau alur lintas divisi, capaian target produksi, dan OEE secara
-            real-time ({dataSource === "google-sheets" ? "Live Sheets" : "Data Contoh"}).
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Visualisasi real-time lintas divisi (
+            {dataSource === "google-sheets" ? "Live Sheets" : "Data Contoh"}).
           </p>
         </div>
 
-        {/* Batch Traceability Quick Search */}
         <div className="relative w-full sm:w-72">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
-            className="w-full rounded-lg border border-slate-200 bg-white py-2 pr-3 pl-9 font-mono text-xs text-slate-900 placeholder:font-sans placeholder:text-slate-400 focus:border-teal-700 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+            className="w-full rounded-lg border border-slate-200 bg-white py-2 pr-3 pl-9 font-mono text-xs text-slate-900 placeholder:font-sans placeholder:text-slate-400 focus:border-[#0F766E] focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
             onChange={(e) => setTraceQuery(e.target.value)}
             placeholder="Lacak No. SPK atau Kode Batch..."
             type="text"
@@ -68,101 +91,68 @@ export default function RingkasanPage() {
       </div>
 
       {traceQuery.trim().length > 0 && (
-        <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-4 text-sm dark:border-teal-800 dark:bg-teal-950/40">
+        <div className="rounded-xl border border-teal-200 bg-teal-50/80 p-4 text-xs dark:border-teal-800 dark:bg-teal-950/40">
           <p className="font-semibold text-teal-900 dark:text-teal-200">
-            Hasil Pelacakan Cepat: <span className="font-mono">{traceQuery}</span>
+            Traceability: <span className="font-mono">{traceQuery}</span>
           </p>
-          <p className="mt-1 text-xs text-teal-800 dark:text-teal-300">
-            SPK 008/219/47/G012632802/12 → Formula G012632802 → Mesin M01 →
-            Hasil 740 Karton (44.400 pcs) → Status: Berjalan.
+          <p className="mt-1 text-teal-800 dark:text-teal-300">
+            Forecast 65.850 pcs → SPK 008/219/47/G012632802/12 → Formula
+            G012632802 → Mesin M01 → Hasil 740 Karton (44.400 pcs) → Status:
+            DIPROSES.
           </p>
         </div>
       )}
 
-      {/* 6 Kotak Alur Divisi */}
-      <section>
-        <h2 className="mb-3 font-semibold text-sm text-slate-700 dark:text-slate-300">
-          Alur Operasional &amp; Update Divisi
-        </h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-6">
-          {DIVISION_FLOW.map((item, idx) => {
-            const topAccents = [
-              "border-t-sky-600",
-              "border-t-indigo-600",
-              "border-t-amber-600",
-              "border-t-emerald-600",
-              "border-t-violet-600",
-              "border-t-teal-700",
-            ];
-            return (
-            <div
-              className={`rounded-xl border border-t-4 border-slate-200 bg-white p-3.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900 ${topAccents[idx] ?? "border-t-teal-700"}`}
-              key={item.divisi}
-            >
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-xs text-slate-900 dark:text-white">
-                  {item.divisi}
-                </span>
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    item.status === "aman"
-                      ? "bg-emerald-500"
-                      : item.status === "perhatian"
-                        ? "bg-amber-500"
-                        : "bg-rose-500"
-                  }`}
-                />
-              </div>
-              <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                {item.ringkas}
-              </p>
-              <div className="mt-2.5 flex items-center gap-1 text-[11px] text-slate-400">
-                <Clock className="h-3 w-3" />
-                <span>{item.lastUpdate}</span>
-              </div>
+      {/* Lapisan 1: 6 KPI Strip Alur Divisi */}
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-6">
+        {DIVISION_FLOW.map((item, idx) => (
+          <Link
+            className={`group rounded-xl border border-t-4 border-slate-200 bg-white p-3.5 shadow-2xs transition-shadow hover:shadow-md dark:border-slate-800 dark:bg-slate-900 ${TOP_ACCENTS[idx] ?? "border-t-[#0F766E]"}`}
+            href={DIVISION_LINKS[idx] ?? "/"}
+            key={item.divisi}
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-semibold text-xs text-slate-900 dark:text-white">
+                {item.divisi}
+              </span>
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  item.status === "aman"
+                    ? "bg-emerald-500"
+                    : item.status === "perhatian"
+                      ? "bg-amber-500"
+                      : "bg-rose-500"
+                }`}
+              />
             </div>
-            );
-          })}
-        </div>
+            <p className="mt-1 text-xs font-medium text-slate-700 dark:text-slate-200">
+              {item.ringkas}
+            </p>
+            <div className="mt-2.5 flex items-center justify-between text-[11px] text-slate-400">
+              <span className="inline-flex items-center gap-1">
+                <Clock className="h-3 w-3" />
+                {item.lastUpdate}
+              </span>
+              <ArrowRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
+            </div>
+          </Link>
+        ))}
       </section>
 
-      {/* OEE & Perlu Tindakan */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        {/* OEE Card */}
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center justify-between">
-            <h2 className="font-semibold text-sm text-slate-900 dark:text-white">
-              OEE Plant (Hari Ini)
-            </h2>
-            <Gauge className="h-4 w-4 text-teal-700 dark:text-teal-400" />
-          </div>
-          <p className="mt-2 font-bold font-mono text-3xl text-teal-700 tabular-nums dark:text-teal-400">
-            84.2%
-          </p>
-          <div className="mt-3 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
-            <div>
-              <p className="text-slate-400">Availability</p>
-              <p className="font-mono font-semibold text-slate-800 tabular-nums dark:text-slate-200">
-                91.0%
-              </p>
-            </div>
-            <div>
-              <p className="text-slate-400">Performance</p>
-              <p className="font-mono font-semibold text-slate-800 tabular-nums dark:text-slate-200">
-                94.5%
-              </p>
-            </div>
-            <div>
-              <p className="text-slate-400">Quality</p>
-              <p className="font-mono font-semibold text-slate-800 tabular-nums dark:text-slate-200">
-                98.0%
-              </p>
-            </div>
-          </div>
+      {/* Lapisan 2: Hero Analytics (Kumulatif AreaChart + OEE Radial Gauge) */}
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <CumulativeProductionChart />
         </div>
+        <OeeGaugeCard />
+      </section>
 
-        {/* Perlu Tindakan */}
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs lg:col-span-2 dark:border-slate-800 dark:bg-slate-900">
+      {/* Lapisan 3: Reject Donut + Downtime Pareto + Perlu Tindakan */}
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <RejectDonutChart />
+        <DowntimeParetoChart />
+
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-semibold text-sm text-slate-900 dark:text-white">
               Perlu Tindakan
@@ -171,37 +161,36 @@ export default function RingkasanPage() {
               {ACTION_ITEMS.length} item
             </span>
           </div>
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {ACTION_ITEMS.map((act) => (
               <div
-                className="flex items-center justify-between gap-3 rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-2 text-xs dark:border-slate-800 dark:bg-slate-800/50"
+                className="flex items-start justify-between gap-2.5 rounded-lg border border-slate-100 bg-slate-50/70 p-2.5 text-xs dark:border-slate-800 dark:bg-slate-800/50"
                 key={act.id}
               >
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-start gap-2">
                   <AlertTriangle
-                    className={`h-4 w-4 shrink-0 ${
+                    className={`mt-0.5 h-4 w-4 shrink-0 ${
                       act.prioritas === "tinggi"
                         ? "text-rose-500"
                         : "text-amber-500"
                     }`}
                   />
                   <div>
-                    <p className="font-medium text-slate-800 dark:text-slate-200">
+                    <p className="font-medium leading-snug text-slate-800 dark:text-slate-200">
                       {act.judul}
                     </p>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="mt-0.5 text-[11px] text-slate-500">
                       {act.divisi} • {act.waktu}
                     </p>
                   </div>
                 </div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-slate-400" />
               </div>
             ))}
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Kartu Produk */}
+      {/* Lapisan 4: Kartu Produk Aktif + Kalender Produksi */}
       <section>
         <h2 className="mb-3 font-semibold text-sm text-slate-700 dark:text-slate-300">
           Kartu Produk Aktif (Periode Berjalan)
@@ -231,7 +220,7 @@ export default function RingkasanPage() {
                       <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                         {p.kode}
                       </span>
-                      <span className="rounded bg-teal-50 px-1.5 py-0.5 text-[11px] font-semibold text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+                      <span className="rounded bg-teal-50 px-1.5 py-0.5 text-[11px] font-semibold text-[#0F766E] dark:bg-teal-950 dark:text-teal-300">
                         {p.kategoriOrder}
                       </span>
                     </div>
@@ -258,7 +247,6 @@ export default function RingkasanPage() {
                   </span>
                 </div>
 
-                {/* Progress Bars */}
                 <div className="mt-4 space-y-3 text-xs">
                   <div>
                     <div className="mb-1 flex justify-between">
@@ -270,7 +258,7 @@ export default function RingkasanPage() {
                     </div>
                     <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                       <div
-                        className="h-full rounded-full bg-teal-700 dark:bg-teal-500"
+                        className="h-full rounded-full bg-emerald-600 dark:bg-emerald-500"
                         style={{ width: `${prodPct}%` }}
                       />
                     </div>
@@ -286,14 +274,13 @@ export default function RingkasanPage() {
                     </div>
                     <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                       <div
-                        className="h-full rounded-full bg-emerald-500"
+                        className="h-full rounded-full bg-cyan-600"
                         style={{ width: `${shipPct}%` }}
                       />
                     </div>
                   </div>
                 </div>
 
-                {/* Update Divisi */}
                 <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1 border-t border-slate-100 pt-3 text-[11px] text-slate-400 dark:border-slate-800">
                   <span>Mkt: {p.updateDivisi.marketing}</span>
                   <span>PPIC: {p.updateDivisi.ppic}</span>
@@ -307,7 +294,6 @@ export default function RingkasanPage() {
         </div>
       </section>
 
-      {/* Kalender Produksi Bulanan */}
       <ProductionCalendar />
     </div>
   );
